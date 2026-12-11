@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>LENS Funding</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%23003A68%22/%3E%3Ctext%20x%3D%22256%22%20y%3D%22372%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%22330%22%20font-weight%3D%22800%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%3EW%3C/text%3E%3C/svg%3E">
@@ -92,7 +96,10 @@
   .stat{background:var(--surface-2);border-radius:10px;padding:12px 14px}
   .stat .n{font-family:var(--font-d);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
   .stat .l{font-size:11.5px;color:var(--muted);font-family:var(--font-m);letter-spacing:.03em}
+  .stat .s{font-size:11px;color:var(--muted);margin-top:2px}
   .stat.neg .n{color:var(--danger)}
+  .note{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+  .note.warn{color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:7px 10px}
 
   table.mx{width:100%;border-collapse:collapse;font-size:13px}
   table.mx th,table.mx td{border:1px solid var(--border);padding:7px 9px;text-align:right;font-variant-numeric:tabular-nums}
@@ -127,12 +134,20 @@
   .bgrid input{width:140px;max-width:40vw;text-align:right;padding:5px 7px;font-family:var(--font-m)}
   #budgetedit{overflow-x:auto}
   .bgrid td.rowh{font-weight:600}
+  .btotal{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+  .btotal label{margin:0 0 4px}
+  .btotal input{width:220px;text-align:right;font-family:var(--font-m);font-size:15px}
+  .bsub{font-family:var(--font-d);font-size:13.5px;margin:18px 0 2px}
+  .bsum{font-size:12.5px;color:var(--muted);margin-top:8px;font-family:var(--font-m)}
+  .bsum.warn{color:var(--warn)}
   .edlist{display:flex;flex-wrap:wrap;gap:8px}
   .edchip{display:inline-flex;align-items:center;gap:7px;background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer}
   .edchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:#1A2433;color:#fff;padding:10px 18px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:1500;max-width:90vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
+</head>
+<body>
 
 <header class="hero">
   <div class="wrap">
@@ -178,6 +193,7 @@
 
     <section class="panel">
       <h2>Budget vs. spending — <span id="mxgrant" style="font-weight:400;color:var(--muted)"></span></h2>
+      <div id="mxnote"></div>
       <div style="overflow:auto"><div id="matrix"></div></div>
     </section>
 
@@ -224,6 +240,7 @@
         <div class="f-wide"><label for="g_name">New grant name *</label><input id="g_name" placeholder="e.g. 海外优青启动经费 / NSFC General"></div>
         <div><label for="g_agency">Agency / number</label><input id="g_agency" placeholder="optional"></div>
         <div><label for="g_cur">Currency</label><select id="g_cur"><option value="¥">¥ (CNY)</option><option value="US$">US$</option><option value="€">€</option><option value="£">£</option></select></div>
+        <div><label for="g_total">Total budget 总经费</label><input id="g_total" type="text" inputmode="decimal" placeholder="e.g. 2,000,000" onblur="reGroup(this)"></div>
         <div style="display:flex;align-items:flex-end"><button class="btn-primary" onclick="addGrant()" style="width:100%">Add grant</button></div>
       </div>
       <div id="g_err" class="msg" style="font-size:13px;color:var(--muted);margin-top:8px"></div>
@@ -244,6 +261,9 @@
 <script>
   var CATS=["materials","equipment","conference","staff","invitation"];
   var CATLAB={materials:"Materials 材料费",equipment:"Equipment 设备费",conference:"Conference / travel 会议差旅",staff:"Staff 劳务费",invitation:"Invitation 招待费"};
+  // The grant's overall total is stored as one budget row with this category and year 0,
+  // so it travels through the existing /api/grant-budget endpoint and needs no new database column.
+  var TOTAL_CAT="total", TOTAL_YEAR=0;
   function $(id){return document.getElementById(id);}
   function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   var LS=(function(){try{return window.localStorage;}catch(e){return {getItem:function(){return null;},setItem:function(){},removeItem:function(){}};}})();
@@ -289,10 +309,16 @@
   function grantById(id){for(var i=0;i<FUND.grants.length;i++)if(FUND.grants[i].id===id)return FUND.grants[i];return null;}
   function saneCur(c){c=String(c==null?"":c).trim();return (!c||/[0-9]/.test(c)||c.length>4)?"¥":c;} // a number got stored as "currency" on an old grant → show ¥
   function curOf(id){var g=grantById(id);return g?saneCur(g.currency):"¥";}
-  function yearsOf(gid){var s={};FUND.budgets.forEach(function(b){if(b.grant_id===gid)s[b.year]=1;});FUND.expenses.forEach(function(e){if(e.grant_id===gid)s[e.year]=1;});var ys=Object.keys(s).map(Number).sort(function(a,b){return a-b;});return ys;}
+  function isTotalRow(b){return b.category===TOTAL_CAT;}
+  function yearsOf(gid){var s={};FUND.budgets.forEach(function(b){if(b.grant_id===gid&&!isTotalRow(b))s[b.year]=1;});FUND.expenses.forEach(function(e){if(e.grant_id===gid)s[e.year]=1;});var ys=Object.keys(s).map(Number).sort(function(a,b){return a-b;});return ys;}
   function budgetCell(gid,yr,cat){var t=0;FUND.budgets.forEach(function(b){if(b.grant_id===gid&&b.year==yr&&b.category===cat)t+=Number(b.amount)||0;});return t;}
   function spentCell(gid,yr,cat){var t=0;FUND.expenses.forEach(function(e){if(e.grant_id===gid&&e.year==yr&&e.category===cat)t+=Number(e.amount)||0;});return t;}
-  function grantTotals(gid){var bud=0,sp=0;FUND.budgets.forEach(function(b){if(b.grant_id===gid)bud+=Number(b.amount)||0;});FUND.expenses.forEach(function(e){if(e.grant_id===gid)sp+=Number(e.amount)||0;});return {bud:bud,sp:sp};}
+  function grantCap(gid){var t=0;FUND.budgets.forEach(function(b){if(b.grant_id===gid&&isTotalRow(b))t+=Number(b.amount)||0;});return t;} // the grant's own total (0 = not set)
+  // bud = the grant total if one is set, otherwise the sum of the category budgets (how older grants worked)
+  function grantTotals(gid){var cats=0,sp=0,cap=grantCap(gid);FUND.budgets.forEach(function(b){if(b.grant_id===gid&&!isTotalRow(b))cats+=Number(b.amount)||0;});FUND.expenses.forEach(function(e){if(e.grant_id===gid)sp+=Number(e.amount)||0;});
+    return {bud:cap>0?cap:cats,sp:sp,cap:cap,cats:cats};}
+  // categories worth showing for a grant: those with a budget or with spending
+  function activeCats(gid){return CATS.filter(function(c){var used=false;FUND.budgets.forEach(function(b){if(b.grant_id===gid&&b.category===c&&Number(b.amount)>0)used=true;});FUND.expenses.forEach(function(e){if(e.grant_id===gid&&e.category===c)used=true;});return used;});}
 
   function loadFunding(cb){
     cloudFetch("/api/funding",{method:"GET"}).then(function(r){
@@ -326,33 +352,38 @@
     var g=grantById(selGrant);var o=$("ov");
     if(!g){o.innerHTML="";return;}
     var t=grantTotals(g.id),rem=t.bud-t.sp,cur=saneCur(g.currency);
+    var src=t.cap>0?"grant total":(t.cats>0?"sum of category budgets":"not set yet");
     o.innerHTML=''
-      +'<div class="stat"><div class="n">'+esc(fmt(t.bud,cur))+'</div><div class="l">TOTAL BUDGET</div></div>'
+      +'<div class="stat"><div class="n">'+esc(fmt(t.bud,cur))+'</div><div class="l">TOTAL BUDGET</div><div class="s">'+esc(src)+'</div></div>'
       +'<div class="stat"><div class="n">'+esc(fmt(t.sp,cur))+'</div><div class="l">SPENT</div></div>'
       +'<div class="stat'+(rem<0?' neg':'')+'"><div class="n">'+esc(fmt(rem,cur))+'</div><div class="l">REMAINING</div></div>'
       +'<div class="stat"><div class="n">'+(t.bud>0?Math.round(t.sp/t.bud*100):0)+'%</div><div class="l">USED</div></div>';
   }
 
   function renderMatrix(){
-    var g=grantById(selGrant);var box=$("matrix");$("mxgrant").textContent=g?g.name:"";
+    var g=grantById(selGrant);var box=$("matrix"),note=$("mxnote");$("mxgrant").textContent=g?g.name:"";note.innerHTML="";
     if(!g){box.innerHTML="";return;}
-    var cur=saneCur(g.currency),years=yearsOf(g.id);
-    if(!years.length){box.innerHTML='<div class="empty">No budget or expenses yet for this grant.'+(FUND.isAdmin?' Set a budget under “Grants &amp; budgets” below.':'')+'</div>';return;}
+    var cur=saneCur(g.currency),years=yearsOf(g.id),t=grantTotals(g.id),cats=activeCats(g.id);
+    if(t.cap>0&&t.cats>t.cap)note.innerHTML='<p class="note warn">The category budgets add up to '+esc(fmt(t.cats,cur))+', which is more than the grant total of '+esc(fmt(t.cap,cur))+'.</p>';
+    else if(t.cap>0&&t.cats===0&&years.length)note.innerHTML='<p class="note">This grant has a total budget only, with no category breakdown. Spending is shown by year and category for your records.</p>';
+    if(!years.length){box.innerHTML='<div class="empty">'+(t.cap>0?'No expenses yet. Total budget: '+esc(fmt(t.cap,cur))+'.':'No budget or expenses yet for this grant.'+(FUND.isAdmin?' Set a budget under “Grants &amp; budgets” below.':''))+'</div>';return;}
+    if(!cats.length)cats=CATS.slice(0,1);
+    function cell(sp,bd,cls){return '<td'+(cls?' class="'+cls+'"':'')+'>'+(sp||bd?'<span class="sp">'+esc(fmt(sp,cur))+'</span>'+(bd>0?'<span class="bd">of '+esc(fmt(bd,cur))+'</span>':''):'<span style="color:var(--muted)">—</span>')+'</td>';}
     var h='<table class="mx"><tr><th class="rowh">Year</th>';
-    CATS.forEach(function(c){h+='<th>'+esc(CATLAB[c])+'</th>';});
+    cats.forEach(function(c){h+='<th>'+esc(CATLAB[c])+'</th>';});
     h+='<th class="rowh" style="text-align:right">Total</th></tr>';
-    var colSp={},colBd={};CATS.forEach(function(c){colSp[c]=0;colBd[c]=0;});var gSp=0,gBd=0;
+    var colSp={},colBd={};cats.forEach(function(c){colSp[c]=0;colBd[c]=0;});var gSp=0,gBd=0;
     years.forEach(function(yr){
       h+='<tr><td class="rowh">'+yr+'</td>';var rSp=0,rBd=0;
-      CATS.forEach(function(c){var bd=budgetCell(g.id,yr,c),sp=spentCell(g.id,yr,c);rSp+=sp;rBd+=bd;colSp[c]+=sp;colBd[c]+=bd;
-        var over=bd>0&&sp>bd;
-        h+='<td'+(over?' class="over"':'')+'>'+(sp||bd?'<span class="sp">'+esc(fmt(sp,cur))+'</span><span class="bd">of '+esc(fmt(bd,cur))+'</span>':'<span style="color:var(--muted)">—</span>')+'</td>';});
+      cats.forEach(function(c){var bd=budgetCell(g.id,yr,c),sp=spentCell(g.id,yr,c);rSp+=sp;rBd+=bd;colSp[c]+=sp;colBd[c]+=bd;
+        h+=cell(sp,bd,bd>0&&sp>bd?"over":"");});
       gSp+=rSp;gBd+=rBd;
-      h+='<td class="totcol"><span class="sp">'+esc(fmt(rSp,cur))+'</span><span class="bd">of '+esc(fmt(rBd,cur))+'</span></td></tr>';
+      h+=cell(rSp,rBd,"totcol"+(rBd>0&&rSp>rBd?" over":""));h+='</tr>';
     });
     h+='<tr class="totrow"><td class="rowh">Total</td>';
-    CATS.forEach(function(c){h+='<td><span class="sp">'+esc(fmt(colSp[c],cur))+'</span><span class="bd">of '+esc(fmt(colBd[c],cur))+'</span></td>';});
-    h+='<td><span class="sp">'+esc(fmt(gSp,cur))+'</span><span class="bd">of '+esc(fmt(gBd,cur))+'</span></td></tr>';
+    cats.forEach(function(c){h+=cell(colSp[c],colBd[c],colBd[c]>0&&colSp[c]>colBd[c]?"over":"");});
+    var cap=t.cap>0?t.cap:gBd;
+    h+=cell(gSp,cap,cap>0&&gSp>cap?"over":"")+'</tr>';
     h+='</table>';
     box.innerHTML=h;
   }
@@ -420,8 +451,8 @@
     var rows=filteredExpenses();
     var h='<tr><th style="width:26px"><input type="checkbox" id="xall" style="width:auto" onclick="toggleAllSel(this)"></th><th>Date</th><th>Grant</th><th>Year</th><th>Category</th><th>Item</th><th class="num">Unit</th><th class="num">Qty</th><th class="num">Amount</th><th>Invoice</th><th>Vendor</th><th>By</th><th></th></tr>';
     if(!rows.length){$("exptable").innerHTML=h+'<tr><td colspan="13" class="empty">No expenses'+(FUND.expenses.length?' match the filters.':' yet — add the first one above.')+'</td></tr>';updateSelCount();return;}
-    var tot=0;
-    rows.forEach(function(e){tot+=Number(e.amount)||0;var cur=curOf(e.grant_id);var g=grantById(e.grant_id);
+    var tot=0,curs={};
+    rows.forEach(function(e){tot+=Number(e.amount)||0;var cur=curOf(e.grant_id);curs[cur]=1;var g=grantById(e.grant_id);
       h+='<tr><td><input type="checkbox" class="xsel" style="width:auto" data-id="'+e.id+'" onclick="updateSelCount()"></td>'
         +'<td>'+esc(e.date||"")+'</td><td>'+esc(g?g.name:"?")+'</td><td>'+esc(String(e.year||""))+'</td>'
         +'<td>'+esc((CATLAB[e.category]||e.category||"").split(" ")[0])+'</td>'
@@ -431,7 +462,8 @@
         +'<td>'+(e.invoice?esc(e.invoice):'<span style="color:var(--warn)">— none —</span>')+'</td><td>'+esc(e.vendor||"")+'</td><td>'+esc(nameOf(e.username))+'</td>'
         +'<td class="act"><a onclick="editExpense(\''+e.id+'\')">edit</a><a class="del" onclick="delExpense(\''+e.id+'\')">del</a></td></tr>';
     });
-    h+='<tr><td colspan="8" style="text-align:right;font-weight:600">Total ('+rows.length+')</td><td class="num" style="font-weight:700">'+esc(fmt(tot,"¥"))+'</td><td colspan="4"></td></tr>';
+    var ck=Object.keys(curs),totCur=ck.length===1?ck[0]:"¥";
+    h+='<tr><td colspan="8" style="text-align:right;font-weight:600">Total ('+rows.length+')</td><td class="num" style="font-weight:700">'+esc(fmt(tot,totCur))+'</td><td colspan="4"></td></tr>';
     $("exptable").innerHTML=h;updateSelCount();
   }
   function toggleAllSel(cb){[].forEach.call($("exptable").querySelectorAll(".xsel"),function(x){x.checked=cb.checked;});updateSelCount();}
@@ -455,15 +487,30 @@
   function renderAdmin(){
     $("grantadmin").hidden=!FUND.isAdmin;$("editadmin").hidden=!FUND.isAdmin;
     if(!FUND.isAdmin)return;
-    $("grantlist").innerHTML=FUND.grants.map(function(g){var t=grantTotals(g.id);
-      return '<div class="grow"><span class="gn">'+esc(g.name)+'</span><span class="gm">'+esc(g.agency||"")+(g.agency?' · ':'')+esc(fmt(t.bud,saneCur(g.currency)))+' budget</span>'
+    $("grantlist").innerHTML=FUND.grants.map(function(g){var t=grantTotals(g.id),cur=saneCur(g.currency);
+      var desc=t.bud>0?fmt(t.bud,cur)+' total'+(t.cap>0&&t.cats===0?' · no breakdown':''):'no budget yet';
+      return '<div class="grow"><span class="gn">'+esc(g.name)+'</span><span class="gm">'+esc(g.agency||"")+(g.agency?' · ':'')+esc(desc)+'</span>'
         +'<a onclick="openBudget(\''+g.id+'\')">budget</a><a onclick="renameGrant(\''+g.id+'\')">rename</a><a class="del" onclick="delGrant(\''+g.id+'\')">delete</a></div>';
     }).join("")||'<div class="empty">No grants yet.</div>';
     renderEditors();
   }
+  // saves the full budget for a grant (total row + category cells); the server replaces what was there
+  function postBudget(gid,cells,total,cb){
+    var rows=cells.slice();if(total>0)rows.push({year:TOTAL_YEAR,category:TOTAL_CAT,amount:total});
+    cloudFetch("/api/grant-budget",{method:"POST",body:JSON.stringify({grant_id:gid,budgets:rows})}).then(function(r){return r.json();}).then(function(j){
+      if(j&&j.ok){loadFunding(function(){
+          if(total>0&&grantCap(gid)!==total)tool("Saved, but the server did not keep the total budget. The Worker needs a small update; send this message to Claude.");
+          if(cb)cb(true);});}
+      else{tool((j&&j.error)||"Could not save budget.");if(cb)cb(false);}
+    }).catch(function(){tool("Could not reach the server.");if(cb)cb(false);});
+  }
   function addGrant(){var name=$("g_name").value.trim();if(!name){$("g_err").textContent="Enter a grant name.";return;}$("g_err").textContent="Saving…";
+    var total=num($("g_total").value);
     cloudFetch("/api/grant",{method:"POST",body:JSON.stringify({name:name,agency:$("g_agency").value.trim(),currency:$("g_cur").value.trim()||"¥"})}).then(function(r){return r.json();}).then(function(j){
-      if(j&&j.ok){$("g_name").value="";$("g_agency").value="";$("g_err").textContent="";selGrant=j.id;loadFunding(function(){openBudget(j.id);});tool("Grant added — now enter its budget below.");}else{$("g_err").textContent=(j&&j.error)||"Could not save.";}
+      if(j&&j.ok){$("g_name").value="";$("g_agency").value="";$("g_total").value="";$("g_err").textContent="";selGrant=j.id;
+        var after=function(){openBudget(j.id);tool(total>0?"Grant added. A category breakdown is optional; fill it in below if the grant needs one.":"Grant added. Now enter its total budget below.");};
+        if(total>0)postBudget(j.id,[],total,after);else loadFunding(after);
+      }else{$("g_err").textContent=(j&&j.error)||"Could not save.";}
     }).catch(function(){$("g_err").textContent="Could not reach the server.";});}
   function renameGrant(id){var g=grantById(id);if(!g)return;var name=window.prompt("Grant name:",g.name);if(name==null)return;name=name.trim();if(!name)return;
     var agency=window.prompt("Agency / number (optional):",g.agency||"");if(agency==null)agency=g.agency||"";
@@ -471,43 +518,43 @@
   function delGrant(id){var g=grantById(id);if(!g)return;if(!confirm("Delete grant “"+g.name+"” and ALL its budgets and expenses? This cannot be undone."))return;
     cloudFetch("/api/grant?id="+encodeURIComponent(id),{method:"DELETE"}).then(function(r){return r.json();}).then(function(){if(selGrant===id)selGrant="";loadFunding();tool("Grant deleted.");});}
 
-  function openBudget(gid){
-    var g=grantById(gid);if(!g)return;var cur=saneCur(g.currency);
-    var ys=yearsOf(gid);if(!ys.length)ys=[new Date().getFullYear()];
+  /* budget editor: total budget (main figure) + optional year × category breakdown */
+  var _pendingBudget={}; // gid -> {cells:[...], total:n, years:[...]} while years are being added before saving
+  function openBudget(gid){_pendingBudget[gid]=null;renderBudgetEditor(gid,true);}
+  function renderBudgetEditor(gid,scroll){
+    var g=grantById(gid);if(!g)return;var cur=saneCur(g.currency),pend=_pendingBudget[gid];
+    var yset={};yearsOf(gid).forEach(function(y){yset[y]=1;});if(pend)pend.years.forEach(function(y){yset[y]=1;});
+    var ys=Object.keys(yset).map(Number).sort(function(a,b){return a-b;});if(!ys.length)ys=[new Date().getFullYear()];
+    var pc={};if(pend)pend.cells.forEach(function(c){pc[c.year+"|"+c.category]=c.amount;});
+    var total=pend?pend.total:grantCap(gid);
     var box=$("budgetedit");box.hidden=false;box.setAttribute("data-g",gid);
     var h='<h3 style="margin:0 0 4px;font-size:15px">Budget for '+esc(g.name)+' <span style="font-weight:400;color:var(--muted);font-size:12px">('+esc(cur)+')</span></h3>'
-      +'<p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Enter the budget for each category in each year. Leave blank for none.</p>';
+      +'<div class="btotal"><div><label for="bt_total">Total budget 总经费</label><input id="bt_total" type="text" inputmode="decimal" value="'+(total?grp(total):"")+'" placeholder="whole grant" onblur="reGroup(this);budgetSum()"></div></div>'
+      +'<p class="bsub">Breakdown by year and category <span style="font-weight:400;color:var(--muted);font-size:12px">— optional</span></p>'
+      +'<p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Fill this in only if the grant asks for it. Leave any cell blank, or the whole table empty.</p>';
     h+='<table class="bgrid"><tr><th>Year</th>';CATS.forEach(function(c){h+='<th>'+esc(CATLAB[c].split(" ")[0])+'</th>';});h+='</tr>';
-    ys.forEach(function(yr){h+='<tr><td class="rowh">'+yr+'</td>';CATS.forEach(function(c){var v=budgetCell(gid,yr,c);h+='<td><input type="text" inputmode="decimal" data-y="'+yr+'" data-c="'+c+'" value="'+(v?grp(v):"")+'" onblur="reGroup(this)"></td>';});h+='</tr>';});
-    h+='</table>';
+    ys.forEach(function(yr){h+='<tr><td class="rowh">'+yr+'</td>';CATS.forEach(function(c){var k=yr+"|"+c,v=pc.hasOwnProperty(k)?pc[k]:(pend?0:budgetCell(gid,yr,c));h+='<td><input type="text" inputmode="decimal" data-y="'+yr+'" data-c="'+c+'" value="'+(v?grp(v):"")+'" onblur="reGroup(this);budgetSum()"></td>';});h+='</tr>';});
+    h+='</table><div class="bsum" id="bsum"></div>';
     h+='<div class="mbtns"><input id="by_new" type="number" placeholder="add year e.g. '+(new Date().getFullYear()+1)+'" style="width:160px"><button onclick="addBudgetYear(\''+gid+'\')">Add year</button><button class="btn-primary" onclick="saveBudget(\''+gid+'\')">Save budget</button><button onclick="document.getElementById(\'budgetedit\').hidden=true">Close</button></div>';
-    box.innerHTML=h;
-    try{box.scrollIntoView({behavior:"smooth",block:"center"});}catch(_){}
+    box.innerHTML=h;budgetSum();
+    if(scroll){try{box.scrollIntoView({behavior:"smooth",block:"center"});}catch(_){}}
   }
-  function addBudgetYear(gid){var y=parseInt($("by_new").value,10);if(!y){return;}
-    // collect current entries, then re-render with the new year added
-    var cells=collectBudget();if(!cells.some(function(c){return c.year==y;})){cells.push({year:y,category:"materials",amount:0});}
-    _pendingBudget[gid]=cells;openBudgetWith(gid);}
-  var _pendingBudget={};
   function collectBudget(){var box=$("budgetedit");var out=[];[].forEach.call(box.querySelectorAll("input[data-y]"),function(inp){var v=num(inp.value);if(v>0)out.push({year:parseInt(inp.getAttribute("data-y"),10),category:inp.getAttribute("data-c"),amount:v});});return out;}
-  function openBudgetWith(gid){ // like openBudget but include pending years
-    var g=grantById(gid);if(!g)return;var cur=saneCur(g.currency);
-    var yset={};yearsOf(gid).forEach(function(y){yset[y]=1;});(_pendingBudget[gid]||[]).forEach(function(c){yset[c.year]=1;});
-    var ys=Object.keys(yset).map(Number).sort(function(a,b){return a-b;});if(!ys.length)ys=[new Date().getFullYear()];
-    var pend={};(_pendingBudget[gid]||[]).forEach(function(c){pend[c.year+"|"+c.category]=c.amount;});
-    var box=$("budgetedit");box.hidden=false;
-    var h='<h3 style="margin:0 0 4px;font-size:15px">Budget for '+esc(g.name)+' <span style="font-weight:400;color:var(--muted);font-size:12px">('+esc(cur)+')</span></h3>'
-      +'<p style="margin:0 0 8px;font-size:12.5px;color:var(--muted)">Enter the budget for each category in each year. Leave blank for none.</p>';
-    h+='<table class="bgrid"><tr><th>Year</th>';CATS.forEach(function(c){h+='<th>'+esc(CATLAB[c].split(" ")[0])+'</th>';});h+='</tr>';
-    ys.forEach(function(yr){h+='<tr><td class="rowh">'+yr+'</td>';CATS.forEach(function(c){var v=pend.hasOwnProperty(yr+"|"+c)?pend[yr+"|"+c]:budgetCell(gid,yr,c);h+='<td><input type="text" inputmode="decimal" data-y="'+yr+'" data-c="'+c+'" value="'+(v?grp(v):"")+'" onblur="reGroup(this)"></td>';});h+='</tr>';});
-    h+='</table>';
-    h+='<div class="mbtns"><input id="by_new" type="number" placeholder="add year" style="width:160px"><button onclick="addBudgetYear(\''+gid+'\')">Add year</button><button class="btn-primary" onclick="saveBudget(\''+gid+'\')">Save budget</button><button onclick="document.getElementById(\'budgetedit\').hidden=true">Close</button></div>';
-    box.innerHTML=h;
-  }
-  function saveBudget(gid){var cells=collectBudget();_pendingBudget[gid]=null;
-    cloudFetch("/api/grant-budget",{method:"POST",body:JSON.stringify({grant_id:gid,budgets:cells})}).then(function(r){return r.json();}).then(function(j){
-      if(j&&j.ok){$("budgetedit").hidden=true;loadFunding();tool("Budget saved.");}else{tool((j&&j.error)||"Could not save budget.");}
-    }).catch(function(){tool("Could not reach the server.");});}
+  function budgetSum(){var el=$("bsum");if(!el)return;var gid=$("budgetedit").getAttribute("data-g"),cur=curOf(gid);
+    var s=0;collectBudget().forEach(function(c){s+=c.amount;});var tot=num($("bt_total").value);
+    el.className="bsum";
+    if(!s){el.textContent=tot?"No breakdown. The total budget is used on its own.":"";return;}
+    var msg="Breakdown adds up to "+fmt(s,cur);
+    if(tot){if(Math.abs(s-tot)<0.005)msg+=", which matches the total.";else if(s>tot){msg+=", "+fmt(s-tot,cur)+" more than the total.";el.className="bsum warn";}else msg+="; "+fmt(tot-s,cur)+" of the total is not broken down.";}
+    else msg+=". With no total set, this sum is used as the total.";
+    el.textContent=msg;}
+  function addBudgetYear(gid){var y=parseInt($("by_new").value,10);if(!y){return;}
+    var prev=_pendingBudget[gid],years=prev?prev.years.slice():[];$("budgetedit").querySelectorAll("tr td.rowh").forEach(function(td){var n=parseInt(td.textContent,10);if(n&&years.indexOf(n)<0)years.push(n);});
+    if(years.indexOf(y)<0)years.push(y);
+    _pendingBudget[gid]={cells:collectBudget(),total:num($("bt_total").value),years:years};
+    renderBudgetEditor(gid,false);}
+  function saveBudget(gid){var cells=collectBudget(),total=num($("bt_total").value);
+    postBudget(gid,cells,total,function(ok){if(ok){_pendingBudget[gid]=null;$("budgetedit").hidden=true;tool("Budget saved.");}});}
 
   function renderEditors(){
     var sel=FUND.editors||[];
@@ -530,3 +577,5 @@
     pickApiBase(function(){ if(apiToken()){start();} else { showLogin(); setChip(); } });
   })();
 </script>
+</body>
+</html>
