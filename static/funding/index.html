@@ -499,8 +499,10 @@
     var rows=cells.slice();if(total>0)rows.push({year:TOTAL_YEAR,category:TOTAL_CAT,amount:total});
     cloudFetch("/api/grant-budget",{method:"POST",body:JSON.stringify({grant_id:gid,budgets:rows})}).then(function(r){return r.json();}).then(function(j){
       if(j&&j.ok){loadFunding(function(){
-          if(total>0&&grantCap(gid)!==total)tool("Saved, but the server did not keep the total budget. The Worker needs a small update; send this message to Claude.");
-          if(cb)cb(true);});}
+          if(total>0&&Math.abs(grantCap(gid)-total)>0.005){
+            var m="The total budget was NOT saved: the server dropped it. The Worker (api) needs the update for total budgets.";
+            tool(m);$("g_err").textContent=m;$("g_err").style.color="var(--danger)";if(cb)cb(false);return;}
+          $("g_err").textContent="";if(cb)cb(true);});}
       else{tool((j&&j.error)||"Could not save budget.");if(cb)cb(false);}
     }).catch(function(){tool("Could not reach the server.");if(cb)cb(false);});
   }
@@ -508,7 +510,7 @@
     var total=num($("g_total").value);
     cloudFetch("/api/grant",{method:"POST",body:JSON.stringify({name:name,agency:$("g_agency").value.trim(),currency:$("g_cur").value.trim()||"¥"})}).then(function(r){return r.json();}).then(function(j){
       if(j&&j.ok){$("g_name").value="";$("g_agency").value="";$("g_total").value="";$("g_err").textContent="";selGrant=j.id;
-        var after=function(){openBudget(j.id);tool(total>0?"Grant added. A category breakdown is optional; fill it in below if the grant needs one.":"Grant added. Now enter its total budget below.");};
+        var after=function(ok){openBudget(j.id);if(ok===false)return;tool(total>0?"Grant added. A category breakdown is optional; fill it in below if the grant needs one.":"Grant added. Now enter its total budget below.");};
         if(total>0)postBudget(j.id,[],total,after);else loadFunding(after);
       }else{$("g_err").textContent=(j&&j.error)||"Could not save.";}
     }).catch(function(){$("g_err").textContent="Could not reach the server.";});}
