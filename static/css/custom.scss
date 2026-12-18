@@ -102,3 +102,10 @@ nav a.navbar-brand:visited,
 nav a.navbar-brand:focus {
   color: #ffffff !important;
 }
+
+/* Centre figures inside markdown blocks (e.g. Research page) */
+.wg-markdown figure img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
