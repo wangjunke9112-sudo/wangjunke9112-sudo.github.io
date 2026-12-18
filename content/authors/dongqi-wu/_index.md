@@ -26,17 +26,20 @@ bio: Master's candidate working on multijunction perovskite tandem solar cells.
 
 # Interests
 interests:
-  - Thin-film formation kinetics
-  - Phase stability
-  - Microstructure and device performance
-
+  - Wide-bandgap perovskites
+  - Voltage losses and phase stability
+  - All-perovskite multijunction solar cells
+  - Scalable coating and module fabrication
+    
 # Education
 education:
   courses:
-    - course: BE in Materials Engineering
-      institution: Anhui University of Technology
-      year: 2026
-    – course: ME in 
+    - course: MEng in Materials and Chemical Engineering
+      institution: Guangxi University
+      year: 2024
+    - course: BE in Chemical Engineering and Technology
+      institution: Guangdong University of Petrochemical Technology
+      year: 2021
 
 # Social/academic links
 social:
@@ -52,6 +55,8 @@ user_groups:
 
 Dongqi is a PhD student at South China University of Technology, where he joined Prof. Junke Wang's group in September 2026. His research focuses on wide-bandgap perovskites for multijunction solar cells, with the aim of reducing their voltage losses and improving their stability as top sub-cells.
 
-Dongqi obtained his master's degree from Guangxi University, where he published two papers as first or co-first author. After graduating, he worked in industry as a perovskite R&D engineer, and from 2025 to 2026 he was a research assistant at the Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences, working on large-area flexible perovskite solar modules. This work gave him extensive experience in module fabrication, which he now brings to multijunction devices.
+Dongqi received his master's degree in Materials and Chemical Engineering from Guangxi University in 2024, and his bachelor's degree in Chemical Engineering and Technology from Guangdong University of Petrochemical Technology in 2021. His master's research focused on hole-transport-free, carbon-electrode perovskite solar cells, including interface passivation with metal–organic frameworks. He has co-authored five papers, including two in Small as first or co-first author.
 
-He aims to contribute to the advancement of perovskite photovoltaics and to enjoy his research along the way.
+After his master's, he worked for a year as a perovskite R&D engineer at MingYang Smart Energy, developing slot-die coating for perovskite modules from 10×10 cm to 1.2×0.6 m panels on a pilot line, and working on module encapsulation. From 2025 to 2026, he was a research assistant at the Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences, where he fabricated flexible perovskite modules through the full process, including slot-die coating, evaporation, atomic layer deposition, and laser scribing, and worked on wide- and narrow-bandgap sub-cells for all-perovskite tandem solar cells.
+
+He now brings this combination of device, tandem, and module experience to the wide-bandgap sub-cells of multijunction devices. He aims to contribute to the advancement of perovskite photovoltaics, and to enjoy his research along the way.
