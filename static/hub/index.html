@@ -62,6 +62,7 @@
   .seclabel::after{content:"";flex:1;height:1px;background:var(--border)}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:14px}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 18px 16px;display:flex;flex-direction:column;gap:11px;min-width:0;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+  .card[hidden]{display:none}
   a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
   a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .ic{width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
@@ -141,6 +142,14 @@
         <div class="crow"><span class="chip live">Live</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></div>
       </a>
 
+      <!-- Funding: hidden by default; shown only to admins and assigned funding editors (checked with the server after sign-in) -->
+      <a class="card" href="https://lens-laboratory.com/funding/" data-tool="fund" id="fundcard" hidden>
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/><path d="M16 3.5l-3 2.5M8 3.5l3 2.5"/></svg></span>
+        <div><p class="cname">Funding</p></div>
+        <p class="cdesc">Grant budgets, spending by year and category, and expense records with invoice tracking.</p>
+        <div class="crow"><span class="chip set">Staff only</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+
       <div class="card" data-tool="cal">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
         <div><p class="cname">Group calendar</p></div>
@@ -197,5 +206,36 @@
     document.querySelectorAll('a.card[href="#"]').forEach(function(a){
       a.addEventListener('click',function(e){e.preventDefault();});
     });
+  })();
+
+  /* Funding card: only admins and assigned funding editors see it.
+     Asks the same server the funding page uses; it answers 200 for allowed staff and 403 for everyone else.
+     The funding page itself is protected by the server too, so hiding the card is a convenience, not the lock. */
+  (function(){
+    var card=document.getElementById('fundcard'); if(!card) return;
+    var BASES=['https://api.lens-laboratory.com','https://lens-inventory-api.lens-laboratory.workers.dev'];
+    var checkedFor=null, busy=false;
+    function ls(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+    function setVisible(on){card.hidden=!on;}
+    function ask(base,tok){
+      return fetch(base+'/api/funding',{method:'GET',headers:{'X-LENS-Token':tok}}).then(function(r){return r.status;});
+    }
+    function check(){
+      var tok=ls('lens_token');
+      if(!tok){setVisible(false);checkedFor=null;return;}
+      if(tok===checkedFor||busy) return;
+      busy=true;
+      var first=ls('lens_apibase')||BASES[0], order=[first].concat(BASES.filter(function(b){return b!==first;}));
+      (function go(i){
+        if(i>=order.length){busy=false;return;}           // server unreachable: leave the card hidden, try again later
+        ask(order[i],tok).then(function(st){busy=false;checkedFor=tok;setVisible(st===200);})
+          .catch(function(){go(i+1);});
+      })(0);
+    }
+    check();
+    // pick up sign-in / sign-out done by the shared sign-in script, here or in another tab
+    window.addEventListener('storage',function(e){if(!e.key||e.key==='lens_token')check();});
+    window.addEventListener('focus',check);
+    setInterval(check,4000);
   })();
 </script>
