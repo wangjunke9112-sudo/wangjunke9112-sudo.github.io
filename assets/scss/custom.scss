@@ -97,3 +97,9 @@ h1, h2, h3, h4, h5, h6 {
 footer .powered-by:has(a[href*="hugoblox"]) {
   display: none !important;
 }
+
+.wg-markdown figure img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
