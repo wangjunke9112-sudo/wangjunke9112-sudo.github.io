@@ -49,8 +49,6 @@ user_groups:
 ---
 
 
-Lequan is a Master student in Materials Physics and Chemistry at South China University of Technology, working in Prof. Junke Wang's group on wide-bandgap perovskites for tandem solar cells. Her research focuses on stability-related challenges of wide-bandgap perovskite sub-cells, which remain one of the main barriers to high-performance, durable tandem photovoltaics.
+Lequan is a master's student in Materials Physics and Chemistry at South China University of Technology, working in Prof. Junke Wang's group. Her research focuses on the loss mechanisms of perovskite photovoltaics: where energy is lost through non-radiative recombination and incomplete charge extraction, how these losses depend on composition, film formation, and interfaces, and how they evolve during device operation.
 
-Lequan earned her Bachelor degree in Materials Engineering from Anhui University of Technology, where she received training in materials processing and characterization. Her undergraduate research spanned solution-based preparation of mesoporous TiO₂, and for her thesis, the temperature effect on the microstructure and corrosion behaviour of stainless steel — building hands-on experience with material and electrochemical characterization along the way.
-
-This grounding in how processing and microstructure shape material behaviour carries directly into her current work, where controlling thin-film formation processes, interfaces, and phase stability is central to the performance of perovskite optoelectronic devices.
+Lequan completed her bachelor's degree in Materials Forming and Control Engineering at Anhui University of Technology, where she received systematic training in various materials characterization techniques. Her undergraduate research included the solution-based preparation of mesoporous TiO₂ and, for her thesis, the effect of temperature on the microstructure and corrosion behavior of stainless steel.
