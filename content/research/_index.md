@@ -72,7 +72,7 @@ sections:
 
         <!-- ![Layout of the inert-atmosphere glovebox line](glovebox-line-layout.png) -->
 
-        <!-- ![The glovebox line at SCUT](glovebox-line.jpg) -->
+         ![The glovebox line at SCUT](glovebox_line.jpg) 
 
         <!-- ![Inside the glovebox line](glovebox-detail.jpg) -->
 
