@@ -25,6 +25,8 @@ sections:
         - **Multijunction integration.** Interconnecting layers and solution processes that stack three or more perovskite sub-cells with low optical and electrical loss, and engineered nanostructures that extend the optical path without impeding charge transport.
         - **Sub-cell-resolved operation.** Spectrally selective illumination and luminescence measurements that resolve each sub-cell inside a working stack, to understand how the conditions within the stack shape each sub-cell's losses and degradation.
 
+         ![Research topics: wide-bandgap perovskites, tin–lead narrow-bandgap perovskites, multijunction integration and sub-cell-resolved operation](research-topics.png) 
+
         Across these topics, we study how composition, morphology, and optical properties evolve from precursor solution to working device. These materials and optical design principles carry across a range of platforms, including large-area multijunction modules, solar-driven water splitting and CO₂ conversion, and vertically stacked perovskite color image sensors.
 
         We combine materials chemistry, device physics, and optical/electrical simulation to tackle these questions, and we welcome students and researchers interested in working at this interface.
@@ -70,7 +72,7 @@ sections:
 
         <!-- ![Layout of the inert-atmosphere glovebox line](glovebox-line-layout.png) -->
 
-        ![The glovebox line at SCUT](glovebox-line.jpg) 
+        <!-- ![The glovebox line at SCUT](glovebox-line.jpg) -->
 
         <!-- ![Inside the glovebox line](glovebox-detail.jpg) -->
 
