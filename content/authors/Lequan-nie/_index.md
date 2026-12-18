@@ -26,9 +26,10 @@ bio: Master's candidate working on multijunction perovskite tandem solar cells.
 
 # Interests
 interests:
-  - Thin-film formation kinetics
-  - Phase stability
-  - Microstructure and device performance
+  - Non-radiative recombination and voltage losses
+  - Charge extraction at interfaces
+  - Thin-film formation and microstructure
+  - Degradation mechanisms
 
 # Education
 education:
