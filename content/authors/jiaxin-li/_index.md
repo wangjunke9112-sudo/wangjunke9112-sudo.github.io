@@ -26,10 +26,10 @@ bio: Master's candidate working on multijunction perovskite tandem solar cells.
 
 # Interests
 interests:
-  - Interface engineering
-  - Energetic and recombination losses
-  - Passivation strategies
-  - Novel device architecture and integration
+  - Optical design of multijunction solar cells
+  - Light management and parasitic absorption
+  - Bandgap engineering and current matching
+  - Optical modeling of thin-film stacks
 
 # Education
 education:
@@ -49,9 +49,6 @@ user_groups:
   - Team members
 ---
 
-Jiaxin is a Master student in Materials Physics and Chemistry at South China University of Technology, under the supervision of Prof. Junke Wang. He has begun his research on multijunction solar cells, focusing on improving device efficiency and operational stability through interface engineering.
+Jiaxin is a master's student in Materials Engineering at South China University of Technology, under the supervision of Prof. Junke Wang. His research focuses on the optical design of multijunction perovskite solar cells, aiming to improve device efficiency through bandgap engineering and optical optimization across sub-cells. He studies how light is distributed among the sub-cells of a stack, and how bandgaps, layer thicknesses, and interlayers can be chosen to reduce reflection and parasitic absorption and to balance the current generated in each sub-cell.
 
-Jiaxin obtained his Bachelor degree in Materials Science and Engineering from Xiangtan University. During his undergraduate studies,
-he worked on the surface modification of biodegradable zinc alloys and studied titanium- and tantalum-based alloys for orthopaedic implants. This work gave him hands-on experience in materials preparation, surface characterisation, and structure-property analysis.
-
-This foundation in materials science, particularly in understanding how surfaces and interfaces shape material behaviour, carries directly into his current work, where interface design is central to the performance of optoelectronic devices. Jiaxin is now tackling interface-induced energetic losses in perovskite photovoltaics.
+Jiaxin obtained his bachelor's degree in Materials Science and Engineering from Xiangtan University, where he received systematic training in materials preparation and characterization. During his undergraduate studies, he worked on the surface modification of biodegradable zinc alloys and studied titanium- and tantalum-based alloys for orthopedic implants.
