@@ -1,6 +1,6 @@
 ---
 title: Research
-date: 2026-06-11
+date: 2026-12-18
 type: landing
 
 sections:
@@ -8,7 +8,7 @@ sections:
     content:
       title: Research
       text: |
-        We study semiconductor devices that convert, emit, and detect light. Our work connects materials chemistry, thin-film processing, and device physics, with a focus on understanding what limits performance and how to improve it.
+        We study semiconductor devices that convert, emit, and detect light. Our work connects materials chemistry, thin-film processing, and device physics, with a focus on understanding what limits efficiency and stability, and how to overcome these limits.
     design:
       columns: '1'
 
@@ -17,9 +17,9 @@ sections:
       title: Multilayer Optoelectronic Devices
       text: |
 
-        Metal-halide perovskites are a remarkable class of semiconductors for optoelectronics, combining low-cost, scalable processing with optical bandgaps that can be tuned across the visible and near-infrared. This tunability makes them ideally suited to monolithically stacked multijunction solar cells, which can reach efficiencies beyond the fundamental limit of single-junction devices. Realising this potential, however, requires overcoming energy losses that grow with bandgap and optical losses inherent to stacked architectures, alongside the broader challenges of operational stability and scalable fabrication.
+        Metal-halide perovskites are a remarkable class of semiconductors for optoelectronics, combining low-cost, scalable processing with optical bandgaps that can be tuned across the visible and near-infrared. This tunability makes them well suited to monolithic multijunction solar cells, which can exceed the detailed-balance efficiency limit of a single junction. Realizing this potential, however, requires overcoming energy losses that grow with bandgap and optical losses inherent to stacked architectures, as well as degradation of each sub-cell during operation, using scalable processes.
         
-        Our research focuses on the fundamental energy and optical losses in stacked perovskite devices. We study how composition, morphology, and optical properties evolve during fabrication, and we design engineered nanostructures that extend the optical path without impeding charge transport. These materials and optical design principles carry across a range of platforms, including multijunction modules, solar-driven CO₂ conversion, and vertically stacked perovskite colour image sensors.
+        Our research focuses on the fundamental energy and optical losses in stacked perovskite devices. We study how composition, morphology, and optical properties evolve during fabrication, and we design engineered nanostructures that extend the optical path without impeding charge transport. These materials and optical design principles carry across a range of platforms, including large-area multijunction modules, solar-driven water splitting and CO₂ conversion, and vertically stacked perovskite color image sensors.
 
         We combine materials chemistry, device physics, and optical/electrical simulation to tackle these questions, and we welcome students and researchers interested in working at this interface.
         
@@ -56,9 +56,9 @@ sections:
     content:
       title: Facilities and Fabrication Cluster
       text: |
-        Understanding a material or device requires making it reproducibly and measuring it precisely. We are building an integrated fabrication and characterisation cluster that brings together solution- and vacuum-based deposition, so that material classes usually processed in separate facilities can be grown and combined within a single high-quality workflow.
+        Understanding a material or device requires reproducible fabrication and precise measurement. Starting in January 2027, our fabrication and characterization cluster at SCUT brings together solution- and vacuum-based deposition, so that material classes usually processed in separate facilities can be grown and combined within a single high-quality workflow.
 
-        The aim is high-precision control over the optical and electronic properties of functional materials and interfaces. This is paired with structural, optical, and electrical characterisation, including in-situ and operando measurements that track how films evolve during growth and device operation.
+        The aim is high-precision control over the optical and electronic properties of functional materials and interfaces. This is paired with structural, optical, and electrical characterization, including in-situ and operando measurements that track how films evolve during growth and device operation.
 
         This infrastructure is being established at SCUT and will include a glovebox fabrication suite, vacuum deposition systems, and current–voltage and stability testing. The group also draws on the shared characterisation facilities of the State Key Laboratory of Luminescent Materials and Devices.
 
