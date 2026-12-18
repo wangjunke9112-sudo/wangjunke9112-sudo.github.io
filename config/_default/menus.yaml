@@ -25,3 +25,6 @@ main:
   - name: Contact
     url: /contact/
     weight: 70
+  - name: Group Hub
+    url: /hub/
+    weight: 80
